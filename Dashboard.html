@@ -1,0 +1,170 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - NGO Platform</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>🌿 NGO Platform</h2>
+    <a href="index.html">🏠 Home</a>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="volunteer.html">🤝 Volunteer</a>
+    <a href="donate.html">💰 Donate</a>
+    <a href="contact.html">📞 Contact</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+    <h1>📊 Dashboard Overview</h1>
+
+    <!-- Date Time -->
+    <div class="card" style="margin-bottom:20px;">
+        <h3>🕒 Current Date & Time</h3>
+        <p id="datetime"></p>
+    </div>
+
+    <!-- Stats -->
+    <div class="cards">
+
+        <div class="card">
+            <h3>👥 Total Volunteers</h3>
+            <p id="volCount" style="font-size:24px; font-weight:600;">0</p>
+        </div>
+
+        <div class="card">
+            <h3>💰 Total Donations</h3>
+            <p id="donationCount" style="font-size:24px; font-weight:600;">₹0</p>
+        </div>
+
+    </div>
+
+    <!-- Progress -->
+    <section class="section">
+        <h2>🎯 Goals Progress</h2>
+
+        <p>Volunteer Goal (100)</p>
+        <progress id="volProgress" value="0" max="100"></progress>
+
+        <br><br>
+
+        <p>Donation Goal (₹10000)</p>
+        <progress id="donProgress" value="0" max="10000"></progress>
+    </section>
+
+    <!-- Chart -->
+    <section class="section">
+        <h2>📉 Impact Visualization</h2>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Volunteers</h3>
+                <div id="chartVol" style="background:#6C63FF; width:60px; border-radius:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3>Donations</h3>
+                <div id="chartDon" style="background:#00A896; width:60px; border-radius:10px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Activity -->
+    <section class="section">
+        <h2>🧾 Recent Activity</h2>
+        <ul id="activity" class="list-box"></ul>
+    </section>
+
+    <!-- Top Donors -->
+    <section class="section">
+        <h2>🏆 Top Donors</h2>
+        <ul class="list-box">
+            <li>Ramesh - ₹5000</li>
+            <li>Sita - ₹3000</li>
+            <li>Arjun - ₹2000</li>
+        </ul>
+    </section>
+
+    <!-- Notifications -->
+    <section class="section">
+        <h2>🔔 Notifications</h2>
+        <div class="card">
+            <p>✅ New volunteer registered</p>
+            <p>💰 Donation received successfully</p>
+        </div>
+    </section>
+
+    <!-- Search -->
+    <section class="section">
+        <h2>🔍 Quick Search</h2>
+        <input type="text" placeholder="Search..." onkeyup="searchDash(this.value)">
+    </section>
+
+    <!-- Reset -->
+    <br>
+    <button onclick="resetData()">♻️ Reset Data</button>
+
+</div>
+
+<script>
+
+// Live Date & Time
+function updateTime() {
+    let now = new Date();
+    document.getElementById("datetime").innerText = now.toLocaleString();
+}
+setInterval(updateTime, 1000);
+
+// Load Data
+window.onload = function () {
+
+    let vList = JSON.parse(localStorage.getItem("volunteerList")) || [];
+    let dList = JSON.parse(localStorage.getItem("donationList")) || [];
+
+    let v = vList.length;
+    let d = dList.reduce((sum, item) => sum + item.amount, 0);
+
+    document.getElementById("volCount").innerText = v;
+    document.getElementById("donationCount").innerText = "₹" + d;
+
+    document.getElementById("volProgress").value = v;
+    document.getElementById("donProgress").value = d;
+
+    // Chart Heights
+    document.getElementById("chartVol").style.height = (v * 5) + "px";
+    document.getElementById("chartDon").style.height = (d / 50) + "px";
+
+    // Activity Log
+    let activity = document.getElementById("activity");
+    activity.innerHTML = `
+        <li>+${v} Volunteers registered</li>
+        <li>₹${d} total donations collected</li>
+    `;
+}
+
+// Search
+function searchDash(value) {
+    alert("Searching for: " + value);
+}
+
+// Reset
+function resetData() {
+    localStorage.clear();
+    alert("Data Reset Successfully!");
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>

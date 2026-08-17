@@ -1,0 +1,137 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NGO Platform</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>🌿 NGO Platform</h2>
+    <a href="index.html">🏠 Home</a>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="volunteer.html">🤝 Volunteer</a>
+    <a href="donate.html">💰 Donate</a>
+    <a href="contact.html">📞 Contact</a>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+    <!-- Dark Mode -->
+    <button class="dark-btn" onclick="toggleDarkMode()">🌙</button>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Make a Difference Today 🌍</h1>
+        <p>Connect your skills with NGOs and create real impact</p>
+
+        <div class="hero-buttons">
+            <button onclick="location.href='volunteer.html'">Become Volunteer</button>
+            <button onclick="location.href='donate.html'">Donate Now</button>
+        </div>
+    </section>
+
+    <!-- Search NGOs -->
+    <section class="section">
+        <h2>🔍 Search NGO</h2>
+        <input type="text" id="search" placeholder="Search NGOs..." onkeyup="searchNGO()">
+
+        <ul id="ngoList" class="list-box">
+            <li>Helping Hands</li>
+            <li>Food for All</li>
+            <li>Education First</li>
+            <li>Health Care NGO</li>
+        </ul>
+    </section>
+
+    <!-- Features -->
+    <section class="cards">
+        <div class="card">
+            <h3>🤝 Skill Matching</h3>
+            <p>Smart matching of volunteers with NGOs based on skills.</p>
+        </div>
+
+        <div class="card">
+            <h3>💰 Secure Donations</h3>
+            <p>Fast, safe and transparent donation experience.</p>
+        </div>
+
+        <div class="card">
+            <h3>📊 Impact Tracking</h3>
+            <p>Track how your contributions are making a difference.</p>
+        </div>
+    </section>
+
+    <!-- Impact -->
+    <section class="section">
+        <h2>📈 Our Impact</h2>
+        <p>Volunteers: <span id="liveVol">0</span></p>
+        <p>Donations: ₹<span id="liveDon">0</span></p>
+    </section>
+
+    <!-- Top Volunteers -->
+    <section class="section">
+        <h2>🏆 Top Volunteers</h2>
+        <ul class="list-box">
+            <li>Anjali - Teaching</li>
+            <li>Rahul - Medical Help</li>
+            <li>Sneha - Fundraising</li>
+        </ul>
+    </section>
+
+    <!-- Updates -->
+    <section class="section">
+        <h2>📰 Latest Updates</h2>
+        <marquee>Free food camp on Sunday | Blood donation drive next week | Join now!</marquee>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 NGO Platform | Designed with ❤️</p>
+        <p>
+            <a href="#">Instagram</a> |
+            <a href="#">Facebook</a> |
+            <a href="#">Twitter</a>
+        </p>
+    </footer>
+
+</div>
+
+<script>
+    // Dark Mode
+    function toggleDarkMode() {
+        document.body.classList.toggle("dark");
+    }
+
+    // Search NGO
+    function searchNGO() {
+        let input = document.getElementById("search").value.toLowerCase();
+        let list = document.getElementById("ngoList").getElementsByTagName("li");
+
+        for (let i = 0; i < list.length; i++) {
+            let text = list[i].innerText.toLowerCase();
+            list[i].style.display = text.includes(input) ? "" : "none";
+        }
+    }
+
+    // Load Data
+    window.onload = function () {
+        let v = localStorage.getItem("volunteers") || 0;
+        let d = localStorage.getItem("donations") || 0;
+
+        document.getElementById("liveVol").innerText = v;
+        document.getElementById("liveDon").innerText = d;
+    }
+</script>
+
+</body>
+</html>

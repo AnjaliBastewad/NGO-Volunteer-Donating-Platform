@@ -1,0 +1,236 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Volunteer - NGO Platform</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>🌿 NGO Platform</h2>
+    <a href="index.html">🏠 Home</a>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="volunteer.html">🤝 Volunteer</a>
+    <a href="donate.html">💰 Donate</a>
+    <a href="contact.html">📞 Contact</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+    <h1>🤝 Volunteer Management</h1>
+
+    <!-- COUNT -->
+    <div class="card" style="margin-bottom:20px;">
+        <h3>Total Volunteers</h3>
+        <p id="count" style="font-size:24px; font-weight:600;">0</p>
+    </div>
+
+    <!-- FORM -->
+    <div class="card">
+        <h2>📝 Register as Volunteer</h2>
+
+        <form onsubmit="addVolunteer(event)">
+            <input type="text" id="name" placeholder="Full Name" required>
+
+            <input type="email" id="email" placeholder="Email" required>
+
+            <!-- Skill -->
+            <select id="skill" onchange="suggestRole()">
+                <option value="">Select Skill</option>
+                <option>Teaching</option>
+                <option>Medical Help</option>
+                <option>Fundraising</option>
+                <option>Technical Support</option>
+            </select>
+
+            <!-- Experience -->
+            <select id="experience">
+                <option>Beginner</option>
+                <option>Intermediate</option>
+                <option>Expert</option>
+            </select>
+
+            <!-- Days -->
+            <label>📅 Available Days:</label>
+            <div style="margin:10px 0;">
+                <input type="checkbox" value="Mon"> Mon
+                <input type="checkbox" value="Tue"> Tue
+                <input type="checkbox" value="Wed"> Wed
+                <input type="checkbox" value="Thu"> Thu
+                <input type="checkbox" value="Fri"> Fri
+            </div>
+
+            <input type="text" id="location" placeholder="Location">
+
+            <input type="number" id="rating" placeholder="Rating (1-5)" min="1" max="5">
+
+            <button type="submit">Register Volunteer</button>
+        </form>
+
+        <h3 id="suggestion"></h3>
+        <p id="msg"></p>
+    </div>
+
+    <!-- FILTER -->
+    <section class="section">
+        <h2>🏷️ Filter by Skill</h2>
+        <select onchange="filterSkill(this.value)">
+            <option value="all">All</option>
+            <option>Teaching</option>
+            <option>Medical Help</option>
+            <option>Fundraising</option>
+            <option>Technical Support</option>
+        </select>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="section">
+        <h2>🔍 Search Volunteers</h2>
+        <input type="text" id="searchVol" placeholder="Search by name..." onkeyup="searchVolunteer()">
+    </section>
+
+    <!-- EXPORT -->
+    <button onclick="exportCSV()">📥 Export CSV</button>
+
+    <!-- LIST -->
+    <section class="section">
+        <h2>📋 Volunteers List</h2>
+        <ul id="volList" class="list-box"></ul>
+    </section>
+
+</div>
+
+<script>
+
+let volunteers = JSON.parse(localStorage.getItem("volunteerList")) || [];
+
+// Add Volunteer
+function addVolunteer(e) {
+    e.preventDefault();
+
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("email").value;
+    let skill = document.getElementById("skill").value;
+    let exp = document.getElementById("experience").value;
+    let location = document.getElementById("location").value;
+    let rating = document.getElementById("rating").value;
+
+    let days = [];
+    document.querySelectorAll("input[type=checkbox]:checked").forEach(cb => {
+        days.push(cb.value);
+    });
+
+    let volunteer = { name, email, skill, exp, location, rating, days };
+    volunteers.push(volunteer);
+
+    localStorage.setItem("volunteerList", JSON.stringify(volunteers));
+
+    let msg = document.getElementById("msg");
+    msg.innerText = "⏳ Registering...";
+    setTimeout(() => {
+        msg.innerText = "✅ Registered Successfully!";
+    }, 800);
+
+    e.target.reset();
+
+    displayVolunteers();
+}
+
+// Suggest Role
+function suggestRole() {
+    let skill = document.getElementById("skill").value;
+    let msg = "";
+
+    if (skill === "Teaching") msg = "👉 NGO Assigned: Education NGO";
+    else if (skill === "Medical Help") msg = "👉 NGO Assigned: Health NGO";
+    else if (skill === "Fundraising") msg = "👉 NGO Assigned: Finance NGO";
+    else if (skill === "Technical Support") msg = "👉 NGO Assigned: IT NGO";
+
+    document.getElementById("suggestion").innerText = msg;
+}
+
+// Display
+function displayVolunteers(list = volunteers) {
+    let ul = document.getElementById("volList");
+    ul.innerHTML = "";
+
+    list.forEach((v, i) => {
+        let li = document.createElement("li");
+        li.innerHTML = `
+            <b>${v.name}</b> | ${v.skill} | ⭐${v.rating}<br>
+            📍 ${v.location} | 📅 ${v.days.join(", ")}
+            <br>
+            <button onclick="editVol(${i})">✏️</button>
+            <button onclick="deleteVol(${i})">❌</button>
+        `;
+        ul.appendChild(li);
+    });
+
+    document.getElementById("count").innerText = volunteers.length;
+}
+
+// Delete
+function deleteVol(i) {
+    volunteers.splice(i, 1);
+    localStorage.setItem("volunteerList", JSON.stringify(volunteers));
+    displayVolunteers();
+}
+
+// Edit
+function editVol(i) {
+    let v = volunteers[i];
+    document.getElementById("name").value = v.name;
+    document.getElementById("email").value = v.email;
+    document.getElementById("skill").value = v.skill;
+    document.getElementById("experience").value = v.exp;
+    document.getElementById("location").value = v.location;
+    document.getElementById("rating").value = v.rating;
+
+    deleteVol(i);
+}
+
+// Search
+function searchVolunteer() {
+    let input = document.getElementById("searchVol").value.toLowerCase();
+    let filtered = volunteers.filter(v => v.name.toLowerCase().includes(input));
+    displayVolunteers(filtered);
+}
+
+// Filter
+function filterSkill(skill) {
+    if (skill === "all") return displayVolunteers();
+    let filtered = volunteers.filter(v => v.skill === skill);
+    displayVolunteers(filtered);
+}
+
+// Export CSV
+function exportCSV() {
+    let csv = "Name,Email,Skill,Experience,Location,Rating\n";
+
+    volunteers.forEach(v => {
+        csv += `${v.name},${v.email},${v.skill},${v.exp},${v.location},${v.rating}\n`;
+    });
+
+    let blob = new Blob([csv], { type: "text/csv" });
+    let a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "volunteers.csv";
+    a.click();
+}
+
+// Load
+window.onload = () => displayVolunteers();
+
+</script>
+
+</body>
+</html>
